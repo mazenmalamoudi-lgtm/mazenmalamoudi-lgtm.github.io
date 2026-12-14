@@ -445,7 +445,10 @@ def set_dmr(s):
     m = re.search(r'<nav>.*?href="((?:\.\./)*)c/laundry\.html".*?</nav>', s, re.S)
     if not m:
         return s
-    pill = (DMR_START + '<a href="' + m.group(1) + 'design-my-room.html?src=nav" '
+    # Seasonal Ramadan pill (remove after Eid al-Fitr 1448 / Mar 2027).
+    ram = ('<a href="' + m.group(1) + 'c/ramadan.html" '
+           'style="background:#f3e3bf;border-color:#d6aa60;font-weight:700">🌙 ديكور رمضان</a>')
+    pill = (DMR_START + ram + '<a href="' + m.group(1) + 'design-my-room.html?src=nav" '
             'style="background:#4a2e17;color:#fff;border-color:#4a2e17;font-weight:700">'
             '✨ صمّم غرفتك مجاناً</a>' + DMR_END)
     end = m.end() - len("</nav>")
