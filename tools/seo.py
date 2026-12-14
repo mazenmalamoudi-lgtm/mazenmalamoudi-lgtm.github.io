@@ -412,7 +412,7 @@ def set_ga(s):
 LP_START, LP_END = "<!--lp-->", "<!--/lp-->"
 LP_CSS = ("<style>@media(max-width:720px){nav{display:none}header{padding:8px 12px}"
           "header p{display:none}header .logo{font-size:18px}"
-          ".hero{gap:8px}.hero img{max-height:46vh;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto}"
+          ".hero{gap:8px}.hero img{height:46vh;aspect-ratio:2/3;width:auto;max-width:100%;object-fit:contain;display:block;margin:0 auto}"
           ".hero .note{text-align:center}main h1{font-size:1.2em;margin:.3em 0}.hero .btn.all{display:block;text-align:center}"
           ".p{padding:10px 12px;margin-bottom:8px}.p .btn{margin-top:6px;padding:8px 14px}}</style>")
 
