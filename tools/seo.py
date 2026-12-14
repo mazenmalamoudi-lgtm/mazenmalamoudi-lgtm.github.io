@@ -438,6 +438,7 @@ def set_cta(s):
 
 # "Design my room" pill at the end of the category nav on every page.
 DMR_START, DMR_END = "<!--dmr-->", "<!--/dmr-->"
+RAMS_START, RAMS_END = "<!--rams-->", "<!--/rams-->"
 
 
 def set_dmr(s):
@@ -452,7 +453,16 @@ def set_dmr(s):
             'style="background:#4a2e17;color:#fff;border-color:#4a2e17;font-weight:700">'
             '✨ صمّم غرفتك مجاناً</a>' + DMR_END)
     end = m.end() - len("</nav>")
-    return s[:end] + pill + s[end:]
+    s = s[:end] + pill + s[end:]
+    # Mobile-only Ramadan strip under the nav (nav is hidden <=720px). Remove after Eid 1448.
+    s = re.sub(re.escape(RAMS_START) + ".*?" + re.escape(RAMS_END), "", s, flags=re.S)
+    if "c/ramadan.html\" style=\"display:block" not in s:
+        strip = (RAMS_START + '<style>.ramstrip{display:none}@media(max-width:720px){.ramstrip{display:block;'
+                 'text-align:center;background:#f3e3bf;color:#3b2a1a;font-weight:700;font-size:14px;padding:7px;text-decoration:none}}</style>'
+                 '<a class="ramstrip" href="' + m.group(1) + 'c/ramadan.html">🌙 أفكار ديكور رمضان ٢٠٢٧ ←</a>' + RAMS_END)
+        i = s.find("</nav>", end) + len("</nav>")
+        s = s[:i] + strip + s[i:]
+    return s
 
 
 PRIV_OLD = "ولا نستخدم ملفات تعريف ارتباط (كوكيز) خاصة بنا أو أدوات تتبع إعلانية."
