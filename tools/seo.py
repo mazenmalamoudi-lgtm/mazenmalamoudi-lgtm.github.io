@@ -259,6 +259,13 @@ for path in ["index.html", *sorted(STATIC_DESC)]:
     write(path, s)
     pages.append((path, imgs))
 
+CUSTOM_CAT = {
+    "c/ramadan.html": ("ديكور رمضان ٢٠٢٧ من أمازون: مجالس وسفرة وإضاءة | ليوان",
+                       "جهّز بيتك لرمضان ١٤٤٨: أفكار مجالس أرضية وفوانيس وسفرة فطور وركن صلاة وركن قهوة، بقطع حقيقية متوفرة في أمازون السعودية."),
+    "c/qahwa-corner.html": ("ركن قهوة منزلي من أمازون: أفكار جاهزة بقطعها | ليوان",
+                            "كيف تسوي ركن قهوة في البيت: عربية أو مختصة، وش تحتاج من دلة وترامس وفناجين ورف أو عربة وإضاءة، مع أفكار جاهزة بقطعها من أمازون السعودية."),
+}
+
 for path, c in categories.items():
     s = read(path)
     title = page_title(s)
@@ -269,6 +276,8 @@ for path, c in categories.items():
     desc = clip(f"{n} {word} {c['name']} كاملة بقطع حقيقية من أمازون السعودية، منها: "
                 + "، ".join(titles) + ".")
     title = f"أفكار ديكور {c['name']} كاملة | {NAME}"
+    if path in CUSTOM_CAT:  # hand-written guide pages keep their own title/description
+        title, desc = CUSTOM_CAT[path]
     s = re.sub(r"<title>.*?</title>", f"<title>{html.escape(title)}</title>", s, count=1, flags=re.S)
     image = designs[c["members"][0]]["img"] if c["members"] else None
     jsonld = [
@@ -456,7 +465,7 @@ def set_dmr(s):
     s = s[:end] + pill + s[end:]
     # Mobile-only Ramadan strip under the nav (nav is hidden <=720px). Remove after Eid 1448.
     s = re.sub(re.escape(RAMS_START) + ".*?" + re.escape(RAMS_END), "", s, flags=re.S)
-    if "c/ramadan.html\" style=\"display:block" not in s:
+    if "nav{display:none" in s:  # only where the mobile nav is hidden (design pages)
         strip = (RAMS_START + '<style>.ramstrip{display:none}@media(max-width:720px){.ramstrip{display:block;'
                  'text-align:center;background:#f3e3bf;color:#3b2a1a;font-weight:700;font-size:14px;padding:7px;text-decoration:none}}</style>'
                  '<a class="ramstrip" href="' + m.group(1) + 'c/ramadan.html">🌙 أفكار ديكور رمضان ٢٠٢٧ ←</a>' + RAMS_END)
