@@ -73,7 +73,7 @@ for p in sorted(glob.glob("r/*.html")):
         continue
     m = re.search(r"<h[12]>(.*?)</h[12]>", s[s.find("<main>"):], re.S)
     title = text(m.group(1)) if m else page_title(s).split("|")[0].strip()
-    img = re.search(r'<div class="hero"><div><img[^>]*src="\.\./(img/[^"]+)"', s)
+    img = re.search(r'<div class="hero"><div>(?:<picture data-webp><source [^>]*>)?<img[^>]*src="\.\./(img/[^"]+)"', s)
     items = [re.sub(r"^\d+\s*", "", text(h)) for h in re.findall(r"<h3>(.*?)</h3>", s, re.S)]
     designs[p] = {"title": title, "img": img.group(1) if img else None, "items": items}
 
@@ -479,13 +479,38 @@ PRIV_PIXEL = ('<p><b>TikTok Pixel:</b> نستخدم أداة القياس من �
               'يمكنك منعها بحظر ملفات تعريف الارتباط الخارجية من إعدادات متصفحك أو باستخدام مانع الإعلانات.</p>')
 
 
+PIC_RE = re.compile(r'<picture data-webp>.*?(<img [^>]*>)</picture>', re.S)
+
+
+def set_webp(s):
+    """Serve WebP (full + 360px card size) with the jpg as fallback. Only when both webp files exist,
+    otherwise a missing <source> would break the image. Re-runnable: unwraps our own <picture> first."""
+    s = PIC_RE.sub(lambda m: m.group(1), s)
+
+    def wrap(m):
+        tag = m.group(0)
+        mm = re.search(r'src="([^"]*?)(img/room-[\w-]+-n)\.jpg"', tag)
+        if not mm:
+            return tag
+        pre, name = mm.group(1), mm.group(2)
+        if not (os.path.exists(name + ".webp") and os.path.exists(name + "-360.webp")):
+            return tag
+        hero = "fetchpriority" in tag
+        sizes = "(max-width:720px) 31vh, 520px" if hero else "(max-width:720px) 48vw, 260px"
+        src = (f'<source type="image/webp" srcset="{pre}{name}-360.webp 360w, {pre}{name}.webp 700w" '
+               f'sizes="{sizes}">')
+        return f"<picture data-webp>{src}{tag}</picture>"
+
+    return re.sub(r"<img [^>]*>", wrap, s)
+
+
 for p in glob.glob("**/*.html", recursive=True):
     if os.path.basename(p).startswith("google"):
         continue
     s = read(p)
     if is_redirect(s):
         continue
-    s2 = set_dmr(set_lp(set_ga(set_cta(set_pixel(s)))))
+    s2 = set_webp(set_dmr(set_lp(set_ga(set_cta(set_pixel(s))))))
     if p == "privacy.html":
         s2 = s2.replace(PRIV_OLD, PRIV_NEW).replace(PRIV_NEW, PRIV_NEW2)
         if "Google Analytics:</b>" not in s2:
