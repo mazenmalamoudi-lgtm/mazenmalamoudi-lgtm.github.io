@@ -461,6 +461,23 @@ def set_cta(s):
     return s.replace("</main>", "</main>" + bar, 1)
 
 
+# Cart-window hint under the in-page "add all to cart" button (Amazon counts items
+# added to the cart within 24 h of the click if bought before the cart expires).
+CH_START, CH_END = "<!--ch-->", "<!--/ch-->"
+CH_HTML = ('<p class="cart-hint" style="font-size:.85em;color:#6b5a48;margin:6px 0 0">'
+           '💡 أضف القطع لسلتك الآن واطلبها على راحتك قبل رمضان، تبقى محفوظة في سلة أمازون.</p>')
+
+
+def set_carthint(s):
+    s = re.sub(re.escape(CH_START) + ".*?" + re.escape(CH_END), "", s, flags=re.S)
+    if 'class="hero"' not in s:
+        return s
+    m = re.search(r'<a class="btn all"[^>]*>[^<]*</a>', s)
+    if not m or m.start() > s.find("</main>"):
+        return s
+    return s[:m.end()] + CH_START + CH_HTML + CH_END + s[m.end():]
+
+
 # "Design my room" pill at the end of the category nav on every page.
 DMR_START, DMR_END = "<!--dmr-->", "<!--/dmr-->"
 RAMS_START, RAMS_END = "<!--rams-->", "<!--/rams-->"
@@ -535,7 +552,7 @@ for p in glob.glob("**/*.html", recursive=True):
     s = read(p)
     if is_redirect(s):
         continue
-    s2 = set_webp(set_dmr(set_lp(set_ga(set_cta(set_pixel(s))))))
+    s2 = set_webp(set_dmr(set_lp(set_ga(set_carthint(set_cta(set_pixel(s)))))))
     if p == "privacy.html":
         s2 = s2.replace(PRIV_OLD, PRIV_NEW).replace(PRIV_NEW, PRIV_NEW2)
         if "Google Analytics:</b>" not in s2:
